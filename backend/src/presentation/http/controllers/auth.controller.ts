@@ -13,7 +13,10 @@ function refreshCookieOptions(): CookieOptions {
   return {
     httpOnly: true,
     secure: env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    // Em produção o front e o back costumam ficar em domínios diferentes
+    // (ex.: *.vercel.app), então o cookie precisa ser SameSite=None para ser
+    // enviado no fetch cross-site de /auth/refresh.
+    sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax',
     path: '/api/auth',
     ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
   };

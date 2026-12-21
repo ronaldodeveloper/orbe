@@ -18,6 +18,7 @@ const envSchema = z.object({
 
   DATABASE_URL: z.string().min(1, 'DATABASE_URL é obrigatória'),
   DB_SSL: z.enum(['require', 'verify-full', 'disable']).default('require'),
+  DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
 
   JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET precisa de ao menos 32 caracteres'),
   JWT_REFRESH_SECRET: z.string().min(32, 'JWT_REFRESH_SECRET precisa de ao menos 32 caracteres'),

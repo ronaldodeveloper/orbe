@@ -28,7 +28,7 @@ const connection = buildConnectionConfig();
 
 export const pool = new Pool({
   ...connection,
-  max: 10,
+  max: env.DB_POOL_MAX,
   idleTimeoutMillis: 30_000,
   connectionTimeoutMillis: 12_000,
   application_name: 'orbe-crm-api',

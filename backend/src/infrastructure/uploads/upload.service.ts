@@ -4,7 +4,7 @@ import path from 'node:path';
 import { env } from '../../config/env';
 import { ValidationError } from '../../domain/errors/domain-error';
 
-export const UPLOAD_DIR = path.resolve(__dirname, '../../../', env.UPLOAD_DIR);
+export const UPLOAD_DIR = path.resolve(process.cwd(), env.UPLOAD_DIR);
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
 const ALLOWED_MIME_TYPES = new Set([

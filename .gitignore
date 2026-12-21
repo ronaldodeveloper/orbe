@@ -12,4 +12,5 @@ backend/uploads/
 Thumbs.db
 coverage/
 *.tsbuildinfo
+.vercel/
 docs/
