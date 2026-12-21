@@ -1,14 +1,45 @@
 import type { ApiErrorBody } from '@/types';
 
+const PROD_API_URL = 'https://orbe-backend.vercel.app/api';
+const DEV_API_URL = 'http://localhost:3333/api';
+
+/**
+ * Resolve a URL base da API.
+ * - `NEXT_PUBLIC_API_URL` é embutida no build; se apontar para localhost em
+ *   produção (ex.: valor copiado do .env.local), é ignorada.
+ * - Se a URL configurada não tiver caminho (ex.: https://api.exemplo.com),
+ *   assume o prefixo `/api` usado pelo backend.
+ */
+function resolveApiUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_API_URL?.trim();
+  const isProduction = process.env.NODE_ENV === 'production';
+
+  if (configured) {
+    let normalized = configured.replace(/\/+$/, '');
+    try {
+      const parsed = new URL(normalized);
+      if (parsed.pathname === '' || parsed.pathname === '/') {
+        normalized = `${parsed.origin}/api`;
+      }
+      const isLocalhost = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
+      if (!(isProduction && isLocalhost)) return normalized;
+    } catch {
+      if (!isProduction) return normalized;
+    }
+  }
+
+  return isProduction ? PROD_API_URL : DEV_API_URL;
+}
+
 /** URL base da API (ex.: http://localhost:3333/api). Nunca contém segredos do servidor. */
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3333/api').replace(/\/+$/, '');
+export const API_URL = resolveApiUrl();
 
 /** Origem usada para WebSockets e para resolver URLs relativas de uploads (/uploads/...). */
 export const API_ORIGIN = (() => {
   try {
     return new URL(API_URL).origin;
   } catch {
-    return 'http://localhost:3333';
+    return process.env.NODE_ENV === 'production' ? new URL(PROD_API_URL).origin : new URL(DEV_API_URL).origin;
   }
 })();
 
