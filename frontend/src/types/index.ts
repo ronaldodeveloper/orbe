@@ -19,6 +19,10 @@ export interface User {
   createdAt: string;
 }
 
+export interface TeamUser extends User {
+  isActive: boolean;
+}
+
 export interface CustomFieldSchema {
   key: string;
   label: string;

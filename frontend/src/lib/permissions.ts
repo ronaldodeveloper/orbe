@@ -4,6 +4,8 @@ export const isPartner = (role: Role | undefined | null): boolean => role === 'P
 
 export const canManageBrands = (role: Role | undefined | null): boolean => role === 'SUPER_ADMIN';
 
+export const canManageTeam = (role: Role | undefined | null): boolean => role === 'SUPER_ADMIN';
+
 export const canManageAi = (role: Role | undefined | null): boolean => role === 'SUPER_ADMIN' || role === 'MANAGER';
 
 export const canManageChannels = (role: Role | undefined | null): boolean => role === 'SUPER_ADMIN';

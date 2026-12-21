@@ -13,6 +13,7 @@ import { apiRateLimiter } from './middlewares/rate-limit.middleware';
 import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
 import { createAuthPublicRoutes } from './routes/auth.routes';
 import { createBrandRoutes, createChannelRoutes } from './routes/brands.routes';
+import { createTeamRoutes } from './routes/team.routes';
 import { createConversationRoutes } from './routes/conversations.routes';
 import {
   createContactRoutes,
@@ -137,6 +138,7 @@ export function createApp(container: AppContainer): Express {
 
   api.get('/auth/me', container.authController.me);
   api.use('/brands', createBrandRoutes(container));
+  api.use('/team', createTeamRoutes(container));
   api.use('/channels', createChannelRoutes(container));
   api.use('/conversations', createConversationRoutes(container));
   api.use('/pipelines', createPipelineRoutes(container));

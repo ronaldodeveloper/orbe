@@ -13,4 +13,5 @@ Thumbs.db
 coverage/
 *.tsbuildinfo
 .vercel/
-docs/
+docs/*
+!docs/add_marcas.md

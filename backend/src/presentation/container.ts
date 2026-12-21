@@ -6,6 +6,7 @@ import type { LeadRepository } from '../domain/repositories/lead.repository';
 import type { TaskRepository } from '../domain/repositories/task.repository';
 import type { UserRepository } from '../domain/repositories/user.repository';
 import type { AuditRepository, ReportRepository } from '../domain/repositories/report.repository';
+import type { TeamRepository } from '../domain/repositories/team.repository';
 import type { PasswordHasher, TokenService } from '../domain/gateways/token.service';
 import type { RealtimeGateway } from '../domain/gateways/realtime.gateway';
 
@@ -16,6 +17,7 @@ import { PostgresConversationRepository } from '../infrastructure/repositories/p
 import { PostgresLeadRepository } from '../infrastructure/repositories/postgres-lead.repository';
 import { PostgresTaskRepository } from '../infrastructure/repositories/postgres-task.repository';
 import { PostgresUserRepository } from '../infrastructure/repositories/postgres-user.repository';
+import { PostgresTeamRepository } from '../infrastructure/repositories/postgres-team.repository';
 import {
   PostgresAuditRepository,
   PostgresReportRepository,
@@ -54,6 +56,10 @@ import { ListAuditLogsUseCase } from '../application/use-cases/reports/list-audi
 import { LookupCepUseCase } from '../application/use-cases/integrations/lookup-cep.use-case';
 import { GetPortalOverviewUseCase } from '../application/use-cases/portal/get-portal-overview.use-case';
 import { SuggestReplyUseCase } from '../application/use-cases/ai/suggest-reply.use-case';
+import { ListTeamUsersUseCase } from '../application/use-cases/team/list-team-users.use-case';
+import { CreateTeamUserUseCase } from '../application/use-cases/team/create-team-user.use-case';
+import { UpdateTeamUserUseCase } from '../application/use-cases/team/update-team-user.use-case';
+import { DeleteTeamUserUseCase } from '../application/use-cases/team/delete-team-user.use-case';
 
 import { AuthController } from './http/controllers/auth.controller';
 import { BrandController } from './http/controllers/brand.controller';
@@ -62,6 +68,7 @@ import { ConversationController } from './http/controllers/conversation.controll
 import { WebhookController } from './http/controllers/webhook.controller';
 import { LeadController } from './http/controllers/lead.controller';
 import { TaskController } from './http/controllers/task.controller';
+import { TeamController } from './http/controllers/team.controller';
 import {
   AiController,
   IntegrationController,
@@ -94,6 +101,8 @@ export interface AppContainer {
   portalController: PortalController;
   aiController: AiController;
   uploadController: UploadController;
+  teamRepository: TeamRepository;
+  teamController: TeamController;
 }
 
 export function buildContainer(realtime: RealtimeGateway): AppContainer {
@@ -107,6 +116,7 @@ export function buildContainer(realtime: RealtimeGateway): AppContainer {
   const userRepository = new PostgresUserRepository();
   const auditRepository = new PostgresAuditRepository();
   const reportRepository = new PostgresReportRepository();
+  const teamRepository = new PostgresTeamRepository();
 
   const tokenService = new JwtTokenService();
   const passwordHasher = new BcryptPasswordHasher();
@@ -192,6 +202,13 @@ export function buildContainer(realtime: RealtimeGateway): AppContainer {
 
   const uploadController = new UploadController();
 
+  const teamController = new TeamController(
+    new ListTeamUsersUseCase(teamRepository),
+    new CreateTeamUserUseCase(teamRepository, passwordHasher, auditRepository),
+    new UpdateTeamUserUseCase(teamRepository, passwordHasher, authRepository, auditRepository),
+    new DeleteTeamUserUseCase(teamRepository, authRepository, auditRepository),
+  );
+
   return {
     authRepository,
     brandRepository,
@@ -216,5 +233,7 @@ export function buildContainer(realtime: RealtimeGateway): AppContainer {
     portalController,
     aiController,
     uploadController,
+    teamRepository,
+    teamController,
   };
 }

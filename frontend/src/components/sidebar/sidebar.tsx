@@ -11,6 +11,7 @@ import {
   LogOut,
   Radio,
   Sparkles,
+  UserCog,
   Users,
   X,
   type LucideIcon,
@@ -74,6 +75,13 @@ const ADMIN_NAV: NavSection = {
       icon: Building2,
       roles: ['SUPER_ADMIN'],
       isActive: (pathname) => pathname === '/brands' || (pathname.startsWith('/brands/') && !pathname.includes('/chat')),
+    },
+    {
+      href: '/team',
+      label: 'Equipe & Acessos',
+      icon: UserCog,
+      roles: ['SUPER_ADMIN'],
+      isActive: (pathname) => pathname === '/team' || pathname.startsWith('/team/'),
     },
   ],
 };
