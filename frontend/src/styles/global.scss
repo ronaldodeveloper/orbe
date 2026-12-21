@@ -1,0 +1,17 @@
+// ── Orbe · folha de estilo global ────────────────────────────────────────────
+// Tailwind CSS v4 (camadas theme + utilities; o reset/base é próprio em _base)
+@use 'variables';
+@use 'themes';
+@use 'mixins';
+@use 'base';
+@use 'ui';
+@use 'shell';
+@use 'login';
+@use 'tower';
+@use 'chat';
+@use 'pipelines';
+@use 'pages';
+
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
