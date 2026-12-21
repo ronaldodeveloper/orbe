@@ -10,8 +10,15 @@ const optionalString = z
   .optional()
   .transform((value) => (value && value.length > 0 ? value : undefined));
 
+const isVercelRuntime = Boolean(process.env.VERCEL);
+const isVercelProduction = process.env.VERCEL_ENV === 'production';
+
 const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  // Na Vercel o NODE_ENV não é definido automaticamente em runtime; usamos o
+  // VERCEL_ENV para reconhecer produção (cookie Secure/SameSite=None etc.).
+  NODE_ENV: z
+    .enum(['development', 'test', 'production'])
+    .default(isVercelProduction || process.env.NODE_ENV === 'production' ? 'production' : 'development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3333),
   CORS_ORIGIN: z.string().default('http://localhost:3000'),
   PUBLIC_API_URL: z.string().default('http://localhost:3333'),
@@ -54,6 +61,18 @@ if (!parsed.success) {
 export const env = parsed.data;
 export type Env = typeof env;
 
-export const corsOrigins = env.CORS_ORIGIN.split(',')
-  .map((origin) => origin.trim())
+// Origem do frontend publicado na Vercel. Mantida como fallback de produção
+// para o login funcionar mesmo se a variável CORS_ORIGIN estiver ausente ou
+// desatualizada no painel da Vercel.
+const PRODUCTION_FRONTEND_ORIGINS = ['https://orbe-crm-chi.vercel.app'];
+
+const configuredCorsOrigins = env.CORS_ORIGIN.split(',')
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
   .filter(Boolean);
+
+export const corsOrigins = Array.from(
+  new Set([
+    ...configuredCorsOrigins,
+    ...(env.NODE_ENV === 'production' && isVercelRuntime ? PRODUCTION_FRONTEND_ORIGINS : []),
+  ]),
+);
